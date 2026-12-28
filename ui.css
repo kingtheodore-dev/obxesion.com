@@ -1,0 +1,31 @@
+html.held,.held body{overflow:hidden;overscroll-behavior:none}
+#veil{position:fixed;inset:0;z-index:2;background:#03040a99;backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .35s;touch-action:none}
+.held #veil{opacity:1;pointer-events:auto}
+.nav{translate:120% -50%;transition:translate .5s cubic-bezier(.2,1.2,.3,1)}
+.drawer .nav{translate:0 -50%}
+#pull{display:none;position:fixed;right:0;top:66%;translate:0 -50%;width:16px;height:84px;border-radius:14px 0 0 14px;background:#000;border:1px solid var(--b);border-right:0;box-shadow:0 0 16px var(--b);z-index:5;transition:right .5s}
+.armed #pull{display:block}
+#pull::after{content:"";position:absolute;left:6px;top:28px;width:3px;height:28px;border-radius:3px;background:#fff}
+.drawer #pull{right:54px}
+.sheet{overscroll-behavior:contain;right:12px;max-height:70dvh}
+.sheet.silver select,.sheet.silver input[type=url]{background:#17181b;color:#fff;border-radius:10px;padding:9px;border:0}
+figure:nth-of-type(n){width:auto;margin:0 0 30px}figure span{aspect-ratio:4/3}
+.card{position:sticky;top:calc(14px + var(--i)*16px);background:var(--c);color:#14151c;border-radius:20px;margin-bottom:28px;min-height:210px;padding:22px;box-shadow:0 -8px 24px #0006}
+.card summary{list-style:none;cursor:pointer;font-size:28px;line-height:1.15;min-height:166px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.card summary::-webkit-details-marker{display:none}
+.card b{align-self:flex-end;font:42px Michroma,sans-serif;opacity:.35}
+.card p{margin-top:14px;animation:up .4s}
+@keyframes up{from{opacity:0;translate:0 14px}}
+#spin{perspective:900px;height:260px;touch-action:pan-y}
+#spin>div{position:relative;height:100%;transform-style:preserve-3d;transition:rotate .9s cubic-bezier(.6,0,.2,1)}
+#spin a{position:absolute;left:14%;width:72%;color:inherit;text-decoration:none;backface-visibility:hidden;transform:rotateY(calc(var(--i)*120deg)) translateZ(120px)}
+#spin span{display:block;height:220px;margin-bottom:8px;border-radius:18px;border:1px solid #fff4;background:linear-gradient(140deg,var(--a),var(--b) 50%,#0a0b14) center/cover}
+footer{border-radius:30px 30px 0 0}
+#arcade{display:none;min-height:100svh;padding:50px 22px;text-align:center}
+.games #arcade{display:block}
+.games #hero,.games #stage,.games #page{display:none}
+#play{width:100%;max-width:320px;border-radius:20px;border:1px solid var(--a);background:#05060c;touch-action:none;margin:14px auto;display:block}
+.slot{border:1px dashed #8886;border-radius:18px;padding:50px 0;margin-top:20px;opacity:.6}
+#page{place-items:normal;justify-items:stretch}
+.drawer #talk{display:none}
+.sheet #play{background:#eee;color:#17181b}
