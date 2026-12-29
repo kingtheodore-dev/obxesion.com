@@ -19,12 +19,34 @@ async function chat(req, res) {
     for await (const part of req) { raw += part; if (raw.length > 6000) return send(413, { error: 'Too long' }); }
     const { agent, message } = JSON.parse(raw);
     const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': process.env.AI_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-haiku-5-5', max_tokens: 1000,
-        system: `You are ${agent === 'knull' ? 'Knull, composed and confident' : 'Knox, curious and friendly'}, the guide on the Øb_xesión creative studio site. The studio offers clothing brand, food ordering, portfolio and story websites, and concept art. Answer briefly. Never invent prices or promises.`,
-        messages: [{ role: 'user', content: String(message).slice(0, 1200) }] })
-    });
+    const voiceId = process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM';
+const ttsRes = await fetch(
+  `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`,
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'xi-api-key': process.env.ELEVENLABS_API_KEY,
+      'Accept': 'audio/mpeg',
+    },
+    body: JSON.stringify({
+      text: String(message || '').slice(0, 1200),
+      model_id: process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2',
+    }),
+  }
+);
+
+if (!ttsRes.ok) {
+  const errText = await ttsRes.text();
+  throw new Error(`ElevenLabs ${ttsRes.status}: ${errText}`);
+}
+
+const audioBuffer = Buffer.from(await ttsRes.arrayBuffer());
+const data = {
+  audioBase64: audioBuffer.toString('base64'),
+  mimeType: ttsRes.headers.get('content-type') || 'audio/mpeg',
+};
+
     const data = await r.json(), reply = (data.content || []).map(c => c.text || '').join('').trim();
     send(reply ? 200 : 502, reply ? { reply } : { error: 'No reply' });
   } catch { send(502, { error: 'AI request failed' }); }
