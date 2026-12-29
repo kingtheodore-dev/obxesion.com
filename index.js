@@ -18,7 +18,7 @@ async function chat(req, res) {
     let raw = '';
     for await (const part of req) { raw += part; if (raw.length > 6000) return send(413, { error: 'Too long' }); }
     const { agent, message } = JSON.parse(raw);
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+   {
     const voiceId = process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM';
 const ttsRes = await fetch(
   `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`,
