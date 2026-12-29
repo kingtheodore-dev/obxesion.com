@@ -19,24 +19,96 @@ const Voice = {
     const gb = all.filter(v => /en[-_]GB/i.test(v.lang));
     return gb.find(v => /male|daniel|ryan|george|rjs|gbd/i.test(v.name) && !/female/i.test(v.name)) || gb[0] || all.find(v => /^en/i.test(v.lang));
   },
-  say(text) {
-    if (!window.speechSynthesis || this.muted || this.off) return;
-    speechSynthesis.cancel();
+    async say(text) {
+    if (!text || this.muted) return;
+
+    this.hush();
     this.beep(880, 1320);
-    const u = (this.current = new SpeechSynthesisUtterance(text));
-    const v = this.pick();
+
     const profile = window.OBX_KNOX_PROFILE || {};
-    let pitch = this.pitch, rate = this.rate;
-    if (profile.personality === 'adaptive') { if (/\?/.test(text)) pitch = Math.min(1.5, pitch + 0.08); if (String(text).length > 110) rate = Math.max(0.7, rate - 0.06); else if (/great|welcome|let.s|explore/i.test(text)) pitch = Math.min(1.5, pitch + 0.04); }
-    else if (profile.personality === 'playful') { pitch = Math.min(1.5, pitch + 0.12); rate = Math.min(1.35, rate + 0.08); }
-    else if (profile.personality === 'focused') { pitch = Math.max(0.5, pitch - 0.08); rate = Math.max(0.65, rate - 0.06); }
-    else if (profile.personality === 'calm') rate = Math.max(0.65, rate - 0.06);
-    if (v) u.voice = v;
-    Object.assign(u, { lang: v?.lang || 'en-GB', volume: this.voice, pitch, rate });
-    u.onstart = () => (this.speaking = true);
-    u.onend = u.onerror = () => (this.speaking = false);
-    setTimeout(() => this.current === u && speechSynthesis.speak(u), 120);
+    const endpoint = window.OBX_TTS_URL || '/api/tts';
+    const personality = profile.personality;
+
+    const rate =
+      personality === 'playful' ? 1.08 :
+      personality === 'focused' ? 0.96 :
+      personality === 'calm' ? 0.9 : 1.0;
+
+    const pitch =
+      personality === 'playful' ? 1.12 :
+      personality === 'focused' ? 0.95 :
+      personality === 'calm' ? 0.88 : 1.0;
+
+    this.speaking = true;
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          voice: this.voice,
+          personality,
+          rate,
+          pitch,
+        }),
+      });
+
+      if (!res.ok) throw new Error(`TTS request failed: ${res.status}`);
+
+      const contentType = res.headers.get('content-type') || '';
+      let audioUrl = null;
+      let revokeAfter = false;
+
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        audioUrl = data.audioUrl || data.url || null;
+      } else {
+        const blob = await res.blob();
+        audioUrl = URL.createObjectURL(blob);
+        revokeAfter = true;
+      }
+
+      if (!audioUrl) throw new Error('No audio returned from TTS backend');
+
+      const audio = new Audio(audioUrl);
+      this.current = audio;
+
+      await new Promise((resolve, reject) => {
+        audio.onended = resolve;
+        audio.onerror = reject;
+        audio.play().catch(reject);
+      });
+
+      if (revokeAfter) URL.revokeObjectURL(audioUrl);
+      this.current = null;
+      this.speaking = false;
+      return;
+    } catch {
+      // Fallback to browser SpeechSynthesis if backend TTS isn't wired up yet
+      if (!window.speechSynthesis) {
+        this.speaking = false;
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = this.pick();
+      if (v) u.voice = v;
+      u.lang = v?.lang || 'en-GB';
+      u.rate = rate;
+      u.pitch = pitch;
+
+      u.onstart = () => {
+        this.speaking = true;
+      };
+      u.onend = u.onerror = () => {
+        this.speaking = false;
+        if (this.current === u) this.current = null;
+      };
+
+      this.current = u;
+      window.speechSynthesis.speak(u);
+    }
   },
-  hush() { this.current = null; window.speechSynthesis?.cancel(); this.speaking = false; }
-};
 window.speechSynthesis?.getVoices();
