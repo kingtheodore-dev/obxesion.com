@@ -1,0 +1,17 @@
+/* Final polish layer. Remove fix.css and fix.js from index.html to undo. */
+html,html.inv{background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--a) 24%,transparent),transparent),var(--bgc)!important;background-attachment:fixed!important}
+body,#page{background:transparent!important}
+#hero{transition:height .9s cubic-bezier(.6,0,.2,1)}
+html.entered #hero{height:54svh;min-height:300px}
+html.entered #gl,html.entered #intro{height:100%}
+#veil{z-index:3}#pan{z-index:4}
+.drawer #pull{right:52px}
+#pull{width:19px;height:104px;border:0;border-radius:0;background:#000;box-shadow:none;clip-path:polygon(100% 0,100% 100%,45% 86%,8% 74%,0 62%,0 38%,8% 26%,45% 14%)}
+#pull::after{left:7px;top:38px;background:var(--a)}
+#emerge{position:fixed;z-index:7;width:54px;height:54px;border-radius:50%;background:#000;border:2px solid var(--a);box-shadow:0 0 34px var(--b);pointer-events:none}
+#hero{position:relative!important;top:auto!important}
+
+/* readable in every theme: dark cards keep light text, sheet buttons stay solid */
+.agent-profile,.agent-card,.studio-workspace,.studio-gate{--fg:#f2f1fa;color:var(--fg)}
+.sheet.sheet button{background:#1b1d2b!important;color:#fff!important}
+.legal h3{margin:18px 0 6px;font-size:15px}.legal p{margin:8px 0;line-height:1.6;font-size:14px}

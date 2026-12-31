@@ -1,0 +1,47 @@
+[
+  {
+    "id": "offer-1",
+    "title": "Clothing brand website",
+    "description": "A shop window for your label: collections, lookbook and product pages.",
+    "imageUrl": "",
+    "liveUrl": "",
+    "category": "service",
+    "tags": []
+  },
+  {
+    "id": "offer-2",
+    "title": "Food ordering website",
+    "description": "Your menu online, with a simple way for people to order.",
+    "imageUrl": "",
+    "liveUrl": "",
+    "category": "service",
+    "tags": []
+  },
+  {
+    "id": "offer-3",
+    "title": "Custom portfolio",
+    "description": "A personal site shaped around your work.",
+    "imageUrl": "",
+    "liveUrl": "",
+    "category": "service",
+    "tags": []
+  },
+  {
+    "id": "offer-4",
+    "title": "Story and tribute pages",
+    "description": "For a person, a movement, a life or any story you want to tell.",
+    "imageUrl": "",
+    "liveUrl": "",
+    "category": "service",
+    "tags": []
+  },
+  {
+    "id": "offer-5",
+    "title": "Concept art",
+    "description": "Original artwork and website concept art.",
+    "imageUrl": "",
+    "liveUrl": "",
+    "category": "service",
+    "tags": []
+  }
+]
